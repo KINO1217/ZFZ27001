@@ -1,0 +1,257 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              12/29/2026 15:08:13 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Apps\KEIL525\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings
+                    -\main.lst) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <reg52.h>
+   2          
+   3          typedef unsigned char u8;
+   4          typedef unsigned int  u16;
+   5          
+   6          /* ================= 引脚定义（与 Proteus 原理图严格对应） ================= */
+   7          /* P0 口：两块共阳极二位数码管共用 8 位段选 SEG_A ~ SEG_DP（低电平点亮段） */
+   8          #define SEG_PORT P0
+   9          
+  10          /* P2.0 ~ P2.3：两块二位数码管位选（共阳极，高电平 1 选通） */
+  11          sbit DIG_NS1 = P2^0;   /* 上下（南北）方向十位 */
+  12          sbit DIG_NS2 = P2^1;   /* 上下（南北）方向个位 */
+  13          sbit DIG_EW1 = P2^2;   /* 左右（东西）方向十位 */
+  14          sbit DIG_EW2 = P2^3;   /* 左右（东西）方向个位 */
+  15          
+  16          /* P1.0 ~ P1.5：十字路口四个方向红黄绿 LED（低电平 0 点亮） */
+  17          sbit NS_R = P1^0;      /* 上下（南北）红灯 */
+  18          sbit NS_Y = P1^1;      /* 上下（南北）黄灯 */
+  19          sbit NS_G = P1^2;      /* 上下（南北）绿灯 */
+  20          sbit EW_R = P1^3;      /* 左右（东西）红灯 */
+  21          sbit EW_Y = P1^4;      /* 左右（东西）黄灯 */
+  22          sbit EW_G = P1^5;      /* 左右（东西）绿灯 */
+  23          
+  24          /* ================= 时间参数配置（单位：秒） ================= */
+  25          #define RED_TIME     20                      /* 红灯时长 20s */
+  26          #define GREEN_TIME   15                      /* 绿灯时长 15s */
+  27          #define YELLOW_TIME  (RED_TIME - GREEN_TIME) /* 黄灯闪烁时长 5s */
+  28          
+  29          /* 共阳极数码管 0~9 段码表（P0.0=A ~ P0.6=G, P0.7=DP, 0亮1灭） */
+  30          code u8 SEG_CODE[10] = {
+  31              0xC0, /* 0 */
+  32              0xF9, /* 1 */
+  33              0xA4, /* 2 */
+  34              0xB0, /* 3 */
+  35              0x99, /* 4 */
+  36              0x92, /* 5 */
+  37              0x82, /* 6 */
+  38              0xF8, /* 7 */
+  39              0x80, /* 8 */
+  40              0x90  /* 9 */
+  41          };
+  42          
+  43          /* ================= 运行状态与显示缓存 ================= */
+  44          /*
+  45           * 状态机（总周期 40s）：
+  46           *   0: 上下绿灯 15s (15->01)，左右红灯前 15s (20->06)
+  47           *   1: 上下黄灯闪烁 5s (05->01)，左右红灯后 5s (05->01)
+  48           *   2: 上下红灯前 15s (20->06)，左右绿灯 15s (15->01)
+  49           *   3: 上下红灯后 5s (05->01)，左右黄灯闪烁 5s (05->01)
+  50           */
+  51          u8 g_state   = 0;
+  52          u8 g_ns_time = GREEN_TIME;
+  53          u8 g_ew_time = RED_TIME;
+  54          
+C51 COMPILER V9.60.0.0   MAIN                                                              12/29/2026 15:08:13 PAGE 2   
+
+  55          volatile u8  g_disp_buf[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+  56          volatile u16 g_tick_2ms    = 0;
+  57          volatile bit g_blink_on    = 1;
+  58          volatile bit g_sec_flag    = 0;
+  59          volatile bit g_led_flag    = 0;
+  60          
+  61          u8 g_scan_idx = 0;
+  62          
+  63          /* 刷新 4 位数码管显示缓存 */
+  64          void Update_Display_Buffer(void)
+  65          {
+  66   1          g_disp_buf[0] = SEG_CODE[g_ns_time / 10];
+  67   1          g_disp_buf[1] = SEG_CODE[g_ns_time % 10];
+  68   1          g_disp_buf[2] = SEG_CODE[g_ew_time / 10];
+  69   1          g_disp_buf[3] = SEG_CODE[g_ew_time % 10];
+  70   1      }
+  71          
+  72          /* 根据当前状态和闪烁标志刷新四个方向 LED */
+  73          void Update_Traffic_Lights(void)
+  74          {
+  75   1          /* 先全灭（低电平点亮） */
+  76   1          NS_R = 1; NS_Y = 1; NS_G = 1;
+  77   1          EW_R = 1; EW_Y = 1; EW_G = 1;
+  78   1      
+  79   1          switch (g_state)
+  80   1          {
+  81   2              case 0: /* 上下绿灯，左右红灯 */
+  82   2                  NS_G = 0;
+  83   2                  EW_R = 0;
+  84   2                  break;
+  85   2      
+  86   2              case 1: /* 上下黄灯闪烁，左右红灯 */
+  87   2                  NS_Y = g_blink_on ? 0 : 1;
+  88   2                  EW_R = 0;
+  89   2                  break;
+  90   2      
+  91   2              case 2: /* 上下红灯，左右绿灯 */
+  92   2                  NS_R = 0;
+  93   2                  EW_G = 0;
+  94   2                  break;
+  95   2      
+  96   2              case 3: /* 上下红灯，左右黄灯闪烁 */
+  97   2                  NS_R = 0;
+  98   2                  EW_Y = g_blink_on ? 0 : 1;
+  99   2                  break;
+ 100   2          }
+ 101   1      }
+ 102          
+ 103          /* 1 秒倒计时与红绿黄状态切换 */
+ 104          void Traffic_Step_1s(void)
+ 105          {
+ 106   1          g_ns_time--;
+ 107   1          g_ew_time--;
+ 108   1      
+ 109   1          switch (g_state)
+ 110   1          {
+ 111   2              case 0: /* 上下绿灯 15s 结束 -> 上下黄灯闪烁 5s */
+ 112   2                  if (g_ns_time == 0)
+ 113   2                  {
+ 114   3                      g_state   = 1;
+ 115   3                      g_ns_time = YELLOW_TIME;
+ 116   3                      g_ew_time = YELLOW_TIME;
+C51 COMPILER V9.60.0.0   MAIN                                                              12/29/2026 15:08:13 PAGE 3   
+
+ 117   3                  }
+ 118   2                  break;
+ 119   2      
+ 120   2              case 1: /* 上下黄灯 5s 结束 -> 上下红灯 20s，左右绿灯 15s */
+ 121   2                  if (g_ns_time == 0)
+ 122   2                  {
+ 123   3                      g_state   = 2;
+ 124   3                      g_ns_time = RED_TIME;
+ 125   3                      g_ew_time = GREEN_TIME;
+ 126   3                  }
+ 127   2                  break;
+ 128   2      
+ 129   2              case 2: /* 左右绿灯 15s 结束 -> 左右黄灯闪烁 5s */
+ 130   2                  if (g_ew_time == 0)
+ 131   2                  {
+ 132   3                      g_state   = 3;
+ 133   3                      g_ns_time = YELLOW_TIME;
+ 134   3                      g_ew_time = YELLOW_TIME;
+ 135   3                  }
+ 136   2                  break;
+ 137   2      
+ 138   2              case 3: /* 左右黄灯 5s 结束 -> 回到上下绿灯 15s，左右红灯 20s */
+ 139   2                  if (g_ew_time == 0)
+ 140   2                  {
+ 141   3                      g_state   = 0;
+ 142   3                      g_ns_time = GREEN_TIME;
+ 143   3                      g_ew_time = RED_TIME;
+ 144   3                  }
+ 145   2                  break;
+ 146   2          }
+ 147   1      
+ 148   1          Update_Display_Buffer();
+ 149   1          Update_Traffic_Lights();
+ 150   1      }
+ 151          
+ 152          /* 定时器 0 初始化：11.0592MHz 晶振，模式 1（16位），定时 2ms */
+ 153          void Timer0_Init(void)
+ 154          {
+ 155   1          TMOD &= 0xF0;
+ 156   1          TMOD |= 0x01;   /* Timer0 模式 1：16 位定时器 */
+ 157   1          TH0 = 0xF8;     /* 65536 - 1843 = 63693 (0xF8CD) -> 2.000ms */
+ 158   1          TL0 = 0xCD;
+ 159   1          TF0 = 0;
+ 160   1          ET0 = 1;        /* 允许 Timer0 中断 */
+ 161   1          EA  = 1;        /* 开启总中断 */
+ 162   1          TR0 = 1;        /* 启动 Timer0 */
+ 163   1      }
+ 164          
+ 165          /* 定时器 0 中断服务函数（每 2ms 触发一次） */
+ 166          void Timer0_ISR(void) interrupt 1
+ 167          {
+ 168   1          TH0 = 0xF8;
+ 169   1          TL0 = 0xCD;
+ 170   1      
+ 171   1          /* 1. 动态扫描 4 位数码管（先消隐后选通，避免重影） */
+ 172   1          P2 &= 0xF0;
+ 173   1          SEG_PORT = 0xFF;
+ 174   1      
+ 175   1          SEG_PORT = g_disp_buf[g_scan_idx];
+ 176   1          switch (g_scan_idx)
+ 177   1          {
+ 178   2              case 0: DIG_NS1 = 1; break;
+C51 COMPILER V9.60.0.0   MAIN                                                              12/29/2026 15:08:13 PAGE 4   
+
+ 179   2              case 1: DIG_NS2 = 1; break;
+ 180   2              case 2: DIG_EW1 = 1; break;
+ 181   2              case 3: DIG_EW2 = 1; break;
+ 182   2          }
+ 183   1          if (++g_scan_idx >= 4)
+ 184   1          {
+ 185   2              g_scan_idx = 0;
+ 186   2          }
+ 187   1      
+ 188   1          /* 2. 0.5s 黄灯闪烁与 1.0s 倒计时节拍 */
+ 189   1          g_tick_2ms++;
+ 190   1          if (g_tick_2ms == 250)        /* 0.5s：黄灯闪烁熄灭半周期 */
+ 191   1          {
+ 192   2              g_blink_on = 0;
+ 193   2              g_led_flag = 1;
+ 194   2          }
+ 195   1          else if (g_tick_2ms >= 500)   /* 1.0s：黄灯点亮半周期 + 倒计时更新 */
+ 196   1          {
+ 197   2              g_tick_2ms = 0;
+ 198   2              g_blink_on = 1;
+ 199   2              g_sec_flag = 1;
+ 200   2          }
+ 201   1      }
+ 202          
+ 203          void main(void)
+ 204          {
+ 205   1          /* 初始化 IO 状态 */
+ 206   1          SEG_PORT = 0xFF;
+ 207   1          P2 &= 0xF0;
+ 208   1      
+ 209   1          Update_Display_Buffer();
+ 210   1          Update_Traffic_Lights();
+ 211   1          Timer0_Init();
+ 212   1      
+ 213   1          while (1)
+ 214   1          {
+ 215   2              if (g_sec_flag)
+ 216   2              {
+ 217   3                  g_sec_flag = 0;
+ 218   3                  g_led_flag = 0;
+ 219   3                  Traffic_Step_1s();
+ 220   3              }
+ 221   2              else if (g_led_flag)
+ 222   2              {
+ 223   3                  g_led_flag = 0;
+ 224   3                  Update_Traffic_Lights();
+ 225   3              }
+ 226   2          }
+ 227   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    363    ----
+   CONSTANT SIZE    =     10    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     10    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      3    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,13 @@
+元器件			数量
+AT89C52			1
+11.0592MHz晶振		1
+22pF电容			2
+10uF电解电容		1
+复位按键			1
+1kΩ电阻			1
+330Ω电阻			4
+10kΩ排阻(RESPACK-8)	1
+红色LED(LED-RED)		4
+黄色LED(LED-YELLOW)	4
+绿色LED(LED-GREEN)	4
+两位数码管		2

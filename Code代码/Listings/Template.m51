@@ -1,0 +1,321 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/29/2026  15:17:28  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+D:\APPS\KEIL525\C51\BIN\BL51.EXE .\Objects\STARTUP.obj, .\Objects\main.obj TO .\Objects\Template PRINT (.\Listings\Templ
+>> ate.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\STARTUP.obj (?C_STARTUP)
+  .\Objects\main.obj (MAIN)
+  D:\APPS\KEIL525\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Template (?C_STARTUP)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     000AH     UNIT         ?DT?MAIN
+                    0012H     000EH                  *** GAP ***
+            BIT     0020H.0   0000H.3   UNIT         ?BI?MAIN
+                    0020H.3   0000H.5                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+            CODE    000EH     008CH     UNIT         ?C_C51STARTUP
+            CODE    009AH     007CH     UNIT         ?PR?TIMER0_ISR?MAIN
+            CODE    0116H     004CH     UNIT         ?PR?TRAFFIC_STEP_1S?MAIN
+            CODE    0162H     003DH     UNIT         ?PR?UPDATE_TRAFFIC_LIGHTS?MAIN
+            CODE    019FH     002CH     UNIT         ?PR?UPDATE_DISPLAY_BUFFER?MAIN
+            CODE    01CBH     0025H     UNIT         ?PR?MAIN?MAIN
+            CODE    01F0H     001DH     UNIT         ?C_INITSEG
+            CODE    020DH     0015H     UNIT         ?PR?TIMER0_INIT?MAIN
+            CODE    0222H     000AH     UNIT         ?CO?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Template (?C_STARTUP)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN
+  +--> ?PR?UPDATE_DISPLAY_BUFFER?MAIN
+  +--> ?PR?UPDATE_TRAFFIC_LIGHTS?MAIN
+  +--> ?PR?TIMER0_INIT?MAIN
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/29/2026  15:17:28  PAGE 2
+
+
+  +--> ?PR?TRAFFIC_STEP_1S?MAIN
+
+?PR?UPDATE_DISPLAY_BUFFER?MAIN
+  +--> ?CO?MAIN
+
+?PR?TRAFFIC_STEP_1S?MAIN
+  +--> ?PR?UPDATE_DISPLAY_BUFFER?MAIN
+  +--> ?PR?UPDATE_TRAFFIC_LIGHTS?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Template (?C_STARTUP)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        ?C_STARTUP
+  C:000EH         SEGMENT       ?C_C51STARTUP
+  I:0021H         SEGMENT       ?STACK
+  C:0000H         PUBLIC        ?C_STARTUP
+  D:00E0H         SYMBOL        ACC
+  D:00F0H         SYMBOL        B
+  D:0083H         SYMBOL        DPH
+  D:0082H         SYMBOL        DPL
+  N:0000H         SYMBOL        IBPSTACK
+  N:0100H         SYMBOL        IBPSTACKTOP
+  N:0080H         SYMBOL        IDATALEN
+  C:0011H         SYMBOL        IDATALOOP
+  N:0000H         SYMBOL        PBPSTACK
+  N:0100H         SYMBOL        PBPSTACKTOP
+  N:0000H         SYMBOL        PDATALEN
+  N:0000H         SYMBOL        PDATASTART
+  N:0000H         SYMBOL        PPAGE
+  N:0000H         SYMBOL        PPAGEENABLE
+  D:00A0H         SYMBOL        PPAGE_SFR
+  D:0081H         SYMBOL        SP
+  C:000EH         SYMBOL        STARTUP1
+  N:0000H         SYMBOL        XBPSTACK
+  N:0000H         SYMBOL        XBPSTACKTOP
+  N:0000H         SYMBOL        XDATALEN
+  N:0000H         SYMBOL        XDATASTART
+  C:0000H         LINE#         126
+  C:000EH         LINE#         133
+  C:0010H         LINE#         134
+  C:0011H         LINE#         135
+  C:0012H         LINE#         136
+  C:0014H         LINE#         185
+  C:0017H         LINE#         196
+  -------         ENDMOD        ?C_STARTUP
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  B:0020H.0       PUBLIC        g_sec_flag
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  B:00A0H.2       PUBLIC        DIG_EW1
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/29/2026  15:17:28  PAGE 3
+
+
+  D:00B0H         PUBLIC        P3
+  C:009AH         PUBLIC        Timer0_ISR
+  B:00A0H.3       PUBLIC        DIG_EW2
+  B:00A8H.7       PUBLIC        EA
+  B:00A0H.0       PUBLIC        DIG_NS1
+  B:00A0H.1       PUBLIC        DIG_NS2
+  D:00A8H         PUBLIC        IE
+  D:0008H         PUBLIC        g_scan_idx
+  B:0020H.1       PUBLIC        g_blink_on
+  D:0009H         PUBLIC        g_disp_buf
+  D:00B8H         PUBLIC        IP
+  C:01CBH         PUBLIC        main
+  C:020DH         PUBLIC        Timer0_Init
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:0088H         PUBLIC        TCON
+  D:000DH         PUBLIC        g_ew_time
+  D:000EH         PUBLIC        g_ns_time
+  B:0090H.5       PUBLIC        EW_G
+  C:0116H         PUBLIC        Traffic_Step_1s
+  B:0090H.2       PUBLIC        NS_G
+  B:00A8H.1       PUBLIC        ET0
+  B:0088H.5       PUBLIC        TF0
+  D:008CH         PUBLIC        TH0
+  B:0090H.3       PUBLIC        EW_R
+  D:008AH         PUBLIC        TL0
+  B:0090H.0       PUBLIC        NS_R
+  B:0090H.4       PUBLIC        EW_Y
+  B:0088H.4       PUBLIC        TR0
+  C:0162H         PUBLIC        Update_Traffic_Lights
+  B:0090H.1       PUBLIC        NS_Y
+  C:0222H         PUBLIC        SEG_CODE
+  C:019FH         PUBLIC        Update_Display_Buffer
+  D:00C8H         PUBLIC        T2CON
+  D:000FH         PUBLIC        g_tick_2ms
+  D:0011H         PUBLIC        g_state
+  B:0020H.2       PUBLIC        g_led_flag
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          UPDATE_DISPLAY_BUFFER
+  C:019FH         LINE#         64
+  C:019FH         LINE#         65
+  C:019FH         LINE#         66
+  C:01ABH         LINE#         67
+  C:01B6H         LINE#         68
+  C:01BFH         LINE#         69
+  C:01CAH         LINE#         70
+  -------         ENDPROC       UPDATE_DISPLAY_BUFFER
+  -------         PROC          UPDATE_TRAFFIC_LIGHTS
+  C:0162H         LINE#         73
+  C:0162H         LINE#         74
+  C:0162H         LINE#         76
+  C:0168H         LINE#         77
+  C:016EH         LINE#         79
+  C:017DH         LINE#         80
+  C:017DH         LINE#         81
+  C:017DH         LINE#         82
+  C:017FH         LINE#         83
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/29/2026  15:17:28  PAGE 4
+
+
+  C:0181H         LINE#         84
+  C:0182H         LINE#         86
+  C:0182H         LINE#         87
+  C:018BH         LINE#         88
+  C:018DH         LINE#         89
+  C:018EH         LINE#         91
+  C:018EH         LINE#         92
+  C:0190H         LINE#         93
+  C:0192H         LINE#         94
+  C:0193H         LINE#         96
+  C:0193H         LINE#         97
+  C:0195H         LINE#         98
+  C:019EH         LINE#         99
+  C:019EH         LINE#         100
+  C:019EH         LINE#         101
+  -------         ENDPROC       UPDATE_TRAFFIC_LIGHTS
+  -------         PROC          TRAFFIC_STEP_1S
+  C:0116H         LINE#         104
+  C:0116H         LINE#         105
+  C:0116H         LINE#         106
+  C:0118H         LINE#         107
+  C:011AH         LINE#         109
+  C:0129H         LINE#         110
+  C:0129H         LINE#         111
+  C:0129H         LINE#         112
+  C:012DH         LINE#         113
+  C:012DH         LINE#         114
+  C:0130H         LINE#         115
+  C:0130H         LINE#         116
+  C:0130H         LINE#         117
+  C:0130H         LINE#         118
+  C:0132H         LINE#         120
+  C:0132H         LINE#         121
+  C:0136H         LINE#         122
+  C:0136H         LINE#         123
+  C:0139H         LINE#         124
+  C:013CH         LINE#         125
+  C:013FH         LINE#         126
+  C:013FH         LINE#         127
+  C:0141H         LINE#         129
+  C:0141H         LINE#         130
+  C:0145H         LINE#         131
+  C:0145H         LINE#         132
+  C:0148H         LINE#         133
+  C:014BH         LINE#         134
+  C:014EH         LINE#         135
+  C:014EH         LINE#         136
+  C:0150H         LINE#         138
+  C:0150H         LINE#         139
+  C:0154H         LINE#         140
+  C:0154H         LINE#         141
+  C:0156H         LINE#         142
+  C:0159H         LINE#         143
+  C:015CH         LINE#         144
+  C:015CH         LINE#         145
+  C:015CH         LINE#         146
+  C:015CH         LINE#         148
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/29/2026  15:17:28  PAGE 5
+
+
+  C:015FH         LINE#         149
+  -------         ENDPROC       TRAFFIC_STEP_1S
+  -------         PROC          TIMER0_INIT
+  C:020DH         LINE#         153
+  C:020DH         LINE#         154
+  C:020DH         LINE#         155
+  C:0210H         LINE#         156
+  C:0213H         LINE#         157
+  C:0216H         LINE#         158
+  C:0219H         LINE#         159
+  C:021BH         LINE#         160
+  C:021DH         LINE#         161
+  C:021FH         LINE#         162
+  C:0221H         LINE#         163
+  -------         ENDPROC       TIMER0_INIT
+  -------         PROC          TIMER0_ISR
+  C:009AH         LINE#         166
+  C:00A3H         LINE#         168
+  C:00A6H         LINE#         169
+  C:00A9H         LINE#         172
+  C:00ACH         LINE#         173
+  C:00AFH         LINE#         175
+  C:00B7H         LINE#         176
+  C:00C6H         LINE#         177
+  C:00C6H         LINE#         178
+  C:00CAH         LINE#         179
+  C:00CEH         LINE#         180
+  C:00D2H         LINE#         181
+  C:00D4H         LINE#         182
+  C:00D4H         LINE#         183
+  C:00E1H         LINE#         184
+  C:00E1H         LINE#         185
+  C:00E4H         LINE#         186
+  C:00E4H         LINE#         189
+  C:00ECH         LINE#         190
+  C:00F4H         LINE#         191
+  C:00F4H         LINE#         192
+  C:00F6H         LINE#         193
+  C:00F8H         LINE#         194
+  C:00FAH         LINE#         195
+  C:0105H         LINE#         196
+  C:0105H         LINE#         197
+  C:010BH         LINE#         198
+  C:010DH         LINE#         199
+  C:010FH         LINE#         200
+  C:010FH         LINE#         201
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          MAIN
+  C:01CBH         LINE#         203
+  C:01CBH         LINE#         204
+  C:01CBH         LINE#         206
+  C:01CEH         LINE#         207
+  C:01D1H         LINE#         209
+  C:01D4H         LINE#         210
+  C:01D7H         LINE#         211
+  C:01DAH         LINE#         213
+  C:01DAH         LINE#         214
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/29/2026  15:17:28  PAGE 6
+
+
+  C:01DAH         LINE#         215
+  C:01DDH         LINE#         216
+  C:01DDH         LINE#         217
+  C:01DFH         LINE#         218
+  C:01E1H         LINE#         219
+  C:01E4H         LINE#         220
+  C:01E6H         LINE#         221
+  C:01E9H         LINE#         222
+  C:01E9H         LINE#         223
+  C:01EBH         LINE#         224
+  C:01EEH         LINE#         225
+  C:01EEH         LINE#         226
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+Program Size: data=19.3 xdata=0 code=548
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)
